@@ -1,30 +1,188 @@
-🏆 MBG TOURNAMENT
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBG Tournament</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101321;color:white;font-family:Arial}
+header{text-align:center;padding:25px 10px;background:#202943;border-bottom:3px solid #ffc84a}
+h1{color:#ffc84a}
+main{max-width:550px;margin:auto;padding:15px}
+.card{background:#202943;padding:18px;margin:15px 0;border-radius:13px}
+h2{color:#ffc84a}
+input,select{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px}
+button{width:100%;padding:13px;background:#ffc84a;border:0;border-radius:7px;font-weight:bold;margin:5px 0}
+.free{color:#65f5a0}
+.item{padding:10px;border-bottom:1px solid #555}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏆 MBG TOURNAMENT</h1>
 MANISH BHAI GAMING
+<h3 class="free">FREE ENTRY TOURNAMENT</h3>
+</header>
 
-FREE ENTRY TOURNAMENT
+<main>
+<section class="card">
+<h2>🎮 Tournament Details</h2>
+<p>Entry Fee: <b class="free">FREE</b></p>
+<p>Game: Free Fire / Free Fire MAX</p>
+<p>Mode: BR / CS Squad</p>
+<p>Teams: Maximum 12</p>
+<p id="status" class="free">Registration Open</p>
+</section>
 
-🎮 Tournament Details
-Entry Fee: FREE
-Game: Free Fire / Free Fire MAX
-Mode: BR / CS
-Match: Squad Tournament
-Registration: Open
+<section class="card">
+<h2>📝 Player Registration</h2>
+<form id="form">
+<input id="name" placeholder="Player Name" required>
+<input id="uid" placeholder="Free Fire UID" required>
+<input id="team" placeholder="Team Name" required>
+<select id="mode" required>
+<option value="">Select Mode</option>
+<option>BR Squad</option>
+<option>CS Squad</option>
+</select>
+<button id="register" type="submit">REGISTER NOW</button>
+</form>
+<p id="message"></p>
+</section>
 
-📝 Player Registration
-Player Name
- 
-Free Fire UID
- 
-Team Name
- 
-Select Tournament Mode
- REGISTER NOW
-📋 Registration Information
-1. Registration is completely free.
-2. Enter your correct Free Fire UID.
-3. Team details must be correct.
-4. Match details will be announced by Admin.
+<section class="card">
+<h2>📋 Registration Information</h2>
+<p>1. Registration is completely free.</p>
+<p>2. Enter correct Free Fire UID.</p>
+<p>3. Maximum 12 teams.</p>
+<p>4. Match details will be announced by Admin.</p>
+</section>
 
-📞 Contact Admin
-MANISH BHAI GAMING
-Tournament updates will be announced here.
+<section class="card">
+<h2>🏆 Winner & Result</h2>
+<p id="winner">Winner will be announced soon.</p>
+</section>
+
+<section class="card">
+<h2>🔐 Admin Panel</h2>
+<div id="login">
+<input id="pin" type="password" placeholder="Admin PIN">
+<button onclick="login()">ADMIN LOGIN</button>
+<p id="loginmsg"></p>
+</div>
+
+<div id="admin" class="hidden">
+<h3>Welcome Admin!</h3>
+<p id="count"></p>
+<button onclick="toggleRegistration()">Registration ON / OFF</button>
+<button onclick="showPlayers()">View Registered Players</button>
+<div id="players"></div>
+<input id="winnerName" placeholder="Winner Team Name">
+<button onclick="setWinner()">Declare Winner</button>
+<button onclick="logout()">LOGOUT</button>
+</div>
+</section>
+</main>
+
+<footer>© MBG Tournament | Manish Bhai Gaming</footer>
+
+<script>
+let open = localStorage.getItem("mbgOpen") !== "false";
+
+function getPlayers(){
+ return JSON.parse(localStorage.getItem("mbgPlayers") || "[]");
+}
+
+function update(){
+ document.getElementById("status").innerText =
+ open ? "Registration Open" : "Registration Closed";
+ document.getElementById("register").disabled = !open;
+ document.getElementById("register").style.opacity =
+ open ? "1" : ".4";
+ document.getElementById("count").innerText =
+ "Total Players: " + getPlayers().length;
+ document.getElementById("winner").innerText =
+ localStorage.getItem("mbgWinner") || "Winner will be announced soon.";
+}
+update();
+
+document.getElementById("form").onsubmit = function(e){
+ e.preventDefault();
+ if(!open){return;}
+ let players=getPlayers();
+ let uid=document.getElementById("uid").value.trim();
+
+ if(players.some(p=>p.uid===uid)){
+  document.getElementById("message").innerText="UID already registered!";
+  return;
+ }
+
+ if(players.length>=48){
+  document.getElementById("message").innerText="Registration full!";
+  return;
+ }
+
+ players.push({
+  name:document.getElementById("name").value,
+  uid:uid,
+  team:document.getElementById("team").value,
+  mode:document.getElementById("mode").value
+ });
+
+ localStorage.setItem("mbgPlayers",JSON.stringify(players));
+ document.getElementById("message").innerText="Registration successful!";
+ this.reset();
+ update();
+};
+
+function login(){
+ let pin=document.getElementById("pin").value;
+ if(pin==="1234"){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("admin").classList.remove("hidden");
+  showPlayers();
+  update();
+ }else{
+  document.getElementById("loginmsg").innerText="Wrong PIN!";
+ }
+}
+
+function logout(){
+ document.getElementById("admin").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("pin").value="";
+}
+
+function toggleRegistration(){
+ open=!open;
+ localStorage.setItem("mbgOpen",open);
+ update();
+}
+
+function showPlayers(){
+ let list=getPlayers();
+ document.getElementById("players").innerHTML="";
+ list.forEach((p,i)=>{
+  let div=document.createElement("div");
+  div.className="item";
+  div.textContent=(i+1)+". "+p.name+" | UID: "+p.uid+
+  " | Team: "+p.team+" | "+p.mode;
+  document.getElementById("players").appendChild(div);
+ });
+}
+
+function setWinner(){
+ let name=document.getElementById("winnerName").value.trim();
+ if(!name)return;
+ localStorage.setItem("mbgWinner","🏆 Winner: "+name);
+ update();
+ document.getElementById("winnerName").value="";
+}
+</script>
+</body>
+</html>
